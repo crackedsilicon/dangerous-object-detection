@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection Results - DFR System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Detection Results</h1>
+            <p class="subtitle">YOLOv5s Dangerous Object Detection</p>
+        </header>
+
+        <div class="results-section">
+            <div class="results-summary">
+                <h2>Detection Summary</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">{{ summary.total_frames }}</div>
+                        <div class="stat-label">Total Frames</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ summary.frames_with_detections }}</div>
+                        <div class="stat-label">Frames with Detections</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ video_type | capitalize }}</div>
+                        <div class="stat-label">Video Type</div>
+                    </div>
+                </div>
+
+                <h3>Objects Detected</h3>
+                <div class="detection-counts">
+                    <div class="count-item knife">
+                        <span class="count-icon">&#128298;</span>
+                        <span class="count-label">Knife</span>
+                        <span class="count-value">{{ summary.detection_counts.knife }}</span>
+                    </div>
+                    <div class="count-item pistol">
+                        <span class="count-icon">&#128299;</span>
+                        <span class="count-label">Pistol</span>
+                        <span class="count-value">{{ summary.detection_counts.pistol }}</span>
+                    </div>
+                    <div class="count-item gun">
+                        <span class="count-icon">&#128299;</span>
+                        <span class="count-label">Gun</span>
+                        <span class="count-value">{{ summary.detection_counts.gun }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="download-section">
+                <h3>Processed Video</h3>
+                <p>The video has been processed with bounding box annotations for all detected weapons.</p>
+                <a href="{{ url_for('download_file', filename=output_filename) }}" class="btn-download">
+                    Download Processed Video
+                </a>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a href="{{ url_for('index') }}" class="btn-back">Upload Another Video</a>
+        </div>
+
+        <footer>
+            <p>Based on: "Dangerous Objects Detection Using Deep Learning and First Responder Drone"</p>
+        </footer>
+    </div>
+</body>
+</html>

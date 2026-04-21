@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dangerous Object Detection - DFR System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Dangerous Object Detection System</h1>
+            <p class="subtitle">Drone as First Responder (DFR) - Deep Learning Detection</p>
+            <p class="description">
+                Upload videos captured from drones or CCTV to detect dangerous objects 
+                (guns, pistols, knives) using our YOLOv5s deep learning model.
+            </p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="messages">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="upload-section">
+            <form action="{{ url_for('upload_video') }}" method="post" enctype="multipart/form-data" id="uploadForm">
+                <div class="form-group">
+                    <label for="video_type">Select Video Type:</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="video_type" value="color" checked>
+                            <span class="radio-custom color-radio"></span>
+                            Color Video
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="video_type" value="ir">
+                            <span class="radio-custom ir-radio"></span>
+                            Infrared (IR) Video
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="video">Upload Video File:</label>
+                    <div class="file-upload" id="dropZone">
+                        <input type="file" name="video" id="videoInput" accept=".mp4,.avi,.mov,.mkv,.wmv" required>
+                        <div class="upload-icon">&#128249;</div>
+                        <p>Drag & drop video or click to browse</p>
+                        <p class="file-types">Supported: MP4, AVI, MOV, MKV, WMV (max 500MB)</p>
+                        <p class="selected-file" id="selectedFile"></p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span class="btn-text">Detect Dangerous Objects</span>
+                    <span class="btn-loading" style="display:none;">Processing...</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="info-section">
+            <h2>Detection Classes</h2>
+            <div class="class-cards">
+                <div class="class-card knife">
+                    <div class="class-icon">&#128298;</div>
+                    <h3>Knife</h3>
+                    <p>Bladed weapons</p>
+                </div>
+                <div class="class-card pistol">
+                    <div class="class-icon">&#128299;</div>
+                    <h3>Pistol</h3>
+                    <p>Handguns</p>
+                </div>
+                <div class="class-card gun">
+                    <div class="class-icon">&#128299;</div>
+                    <h3>Gun</h3>
+                    <p>Rifles & firearms</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Based on: "Dangerous Objects Detection Using Deep Learning and First Responder Drone"</p>
+            <p>International Journal of Digital Crime and Forensics, Volume 16, 2024</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

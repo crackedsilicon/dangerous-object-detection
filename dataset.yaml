@@ -1,0 +1,13 @@
+# Dataset configuration for Dangerous Object Detection
+# Based on: "Dangerous Objects Detection Using Deep Learning and First Responder Drone"
+# Classes: knife (0), pistol (1), gun (2)
+
+path: C:/Users/flow/Documents/coding/mini_project/datasets
+train: images/train
+val: images/val
+
+nc: 3
+names:
+  0: knife
+  1: pistol
+  2: gun
