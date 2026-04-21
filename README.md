@@ -56,46 +56,74 @@ mini_project/
     └── static/
 ```
 
-## Two Ways to Run
+## Dataset
 
-### A. Jupyter Notebook (recommended)
+The project utilizes a custom weapon detection dataset containing 9,333 images. The dataset was obtained from Roboflow and exported in YOLOv5 PyTorch format.
+- **Reference Dataset:** [Weapon Detection Dataset on Roboflow](https://universe.roboflow.com/search?q=weapon%20detection) (matches `weapon detection.v1i.yolov5pytorch.zip`)
+- **Classes:** 0: Knife, 1: Pistol, 2: Gun
 
-Open `Dangerous_Object_Detection.ipynb` — it contains the complete pipeline with
-explanations: dataset preparation, all 4 model trainings, evaluation &
-comparison with the paper, our modifications, and the web app.
+## Usage & How to Run
 
-### B. Command Line (main.py)
-
+### 1. Setup & Installation
 ```bash
-# 1. Install dependencies
+# Clone the repository
+git clone https://github.com/crackedsilicon/dangerous-object-detection.git
+cd dangerous-object-detection
+
+# Create and activate virtual environment (optional but recommended)
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# Linux/Mac:
+source .venv/bin/activate
+
+# Install dependencies
 pip install -r requirements.txt
-
-# 2. Create a dataset
-python main.py --prepare                     # synthetic dataset (testing)
-python download_dataset.py --api_key KEY     # real dataset from Roboflow
-
-# 3. Train all 4 models
-python main.py --train
-
-# 4. Train specific models
-python main.py --train yolov5s yolov8
-
-# 5. Launch the web app
-python main.py --webapp
-
-# 6. Run everything (prepare + train)
-python main.py --all
 ```
 
-## Detection Classes
+### 2. Running the Web Application (Inference)
+The project includes a Flask-based web interface to upload and test videos (supports both Color and IR video modes).
+```bash
+python webapp/app.py
+```
+Then, open your browser and navigate to `http://127.0.0.1:5000/`.
 
-| Class ID | Object | Description |
-|:---:|--------|-------------|
-| 0 | Knife | Bladed weapons |
-| 1 | Pistol | Handguns |
-| 2 | Gun | Rifles & firearms |
+### 3. Training & Evaluation (Jupyter Notebook)
+To view the full pipeline, training analysis, and modifications, open the main Jupyter notebook:
+```bash
+jupyter notebook Dangerous_Object_Detection.ipynb
+```
+*(Alternatively, you can run training via the CLI using `python main.py --train`)*
+
+## Experimental Results
+
+We evaluated four models within a constrained training budget (~4 hours, RTX 4060 GPU) to analyze early convergence and the impact of our modifications.
+
+### 1. Baseline Model Comparison
+At 30 epochs, **YOLOv8** slightly outperformed **YOLOv5s**, achieving **~90.8% of the paper's 300-epoch color performance** in just 10% of the training time.
+
+| Model | Epochs | mAP50 | Precision | Recall |
+|-------|:---:|:---:|:---:|:---:|
+| **YOLOv8** | 30 | **0.741** | 0.786 | 0.675 |
+| **YOLOv5s** | 30 | 0.727 | **0.801** | 0.628 |
+| **Faster R-CNN** | 10 | 0.582 | 0.499 | 0.698 |
+| **VGG19 (Classifier)** | 10 | 0.849 (Acc)* | 0.825 | 0.855 |
+
+*\*VGG19 measures image classification accuracy, not detection mAP.*
+
+### 2. Impact of Our Modifications
+By applying advanced data augmentations (Albumentations simulating drone conditions) and Mosaic/MixUp training, our **Enhanced YOLOv5s** model achieved a massive performance jump, effectively **doubling training efficiency**.
+
+| Model | Epochs | mAP50 | Precision | Recall |
+|---|:---:|:---:|:---:|:---:|
+| Baseline YOLOv5s | 15 | 0.569 | 0.660 | 0.504 |
+| **Enhanced YOLOv5s (Ours)** | 15 | **0.706** | **0.763** | **0.631** |
+| *Improvement* | - | **+24.1%** | **+15.6%** | **+25.3%** |
+
+*(For full details, convergence metrics, and analysis, see [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md))*
 
 ## Hyperparameters (from Paper)
+
 
 | Parameter | YOLOv5s/v8 | Faster R-CNN | VGG19 |
 |-----------|:---:|:---:|:---:|
